@@ -1,4 +1,4 @@
-import { alphabet, sayLetter, sayPhonics } from './phonics.mjs';
+import { addPhonicsControl, alphabet, sayLetter, sayPhonics } from './phonics.mjs';
 import { mountWriting } from './writing.mjs';
 
 export function mountAlphabet(id, panel, { audio, feedback, win, loadLesson, saveLesson }) {
@@ -11,6 +11,13 @@ export function mountAlphabet(id, panel, { audio, feedback, win, loadLesson, sav
   function update() {
     upper.textContent = letter();
     lower.textContent = letter().toLowerCase();
+    for (const glyph of [upper, lower]) {
+      const oldButton = glyph.closest('button');
+      const button = oldButton ?? document.createElement('button');
+      if (!oldButton) glyph.before(button);
+      button.replaceChildren(glyph);
+      addPhonicsControl(glyph, audio, letter(), button);
+    }
     saveLesson(id, index);
   }
 
@@ -30,7 +37,7 @@ export function mountAlphabet(id, panel, { audio, feedback, win, loadLesson, sav
     feedback(`Sprout says ${letter()}.`, 'hype');
   });
   panel.querySelector('[data-say-phonics]').addEventListener('click', () => {
-    sayPhonics(audio, letter(), { element: upper.parentElement });
+    sayPhonics(audio, letter(), { element: upper.closest('.letter-hero') });
     feedback(`Listen to the sound for ${letter()}.`, 'hype');
   });
   panel.querySelector('[data-new-letter]').addEventListener('click', () => {

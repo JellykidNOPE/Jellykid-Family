@@ -28,7 +28,6 @@ let attempts = 0;
 let reaction = 0;
 let heardWelcome = false;
 let lastCelebration;
-const lastResponse = { celebration: -Infinity, encouragement: -Infinity };
 
 function coachFeedback(text, mood, correct = false) {
   reaction += 1;
@@ -36,14 +35,10 @@ function coachFeedback(text, mood, correct = false) {
   setMascotMood(coach, mood, correct);
 }
 
-function coachVoice(id, group, { milestone = false } = {}) {
-  const now = performance.now();
-  const interval = group === 'celebration' ? 5000 : 7000;
-  if (!milestone && now - lastResponse[group] < interval) return false;
+function coachVoice(id, group) {
   const revision = reaction;
   const { mood } = coach.dataset;
   const correct = coach.hasAttribute('data-correct');
-  if (milestone) audio.clearResponse();
   const accepted = audio.say(id, '', {
     enqueue: true,
     remember: false,
@@ -52,14 +47,13 @@ function coachVoice(id, group, { milestone = false } = {}) {
       if (reaction === revision) setMascotMood(coach, mood, correct);
     }
   });
-  if (accepted) lastResponse[group] = now;
   return accepted;
 }
 
 function celebrateWithVoice(roundComplete) {
-  audio.clearResponse('encouragement');
+  audio.clearResponse();
   if (roundComplete) {
-    coachVoice('celebration.round_complete', 'celebration', { milestone: true });
+    coachVoice('celebration.round_complete', 'celebration');
     return;
   }
   const choices = celebrations.filter((id) => id !== lastCelebration);
@@ -103,9 +97,11 @@ const activityContext = {
     renderGarden(progress);
     if (mood === 'try-again') {
       attempts += 1;
-      coachFeedback(text, attempts > 1 ? 'curious' : 'encouraging');
+      const firstLine = attempts % 2 === 1;
+      coachFeedback(text, firstLine ? 'encouraging' : 'curious');
       audio.effect('encourage');
-      coachVoice(attempts > 1 ? 'encouragement.take_time' : 'encouragement.try_again', 'encouragement');
+      audio.clearResponse('celebration');
+      coachVoice(firstLine ? 'encouragement.try_again' : 'encouragement.take_time', 'encouragement');
     } else {
       coachFeedback(text, mood === 'hype' ? 'happy' : 'thinking');
     }

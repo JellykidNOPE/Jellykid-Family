@@ -23,10 +23,9 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
     events.dispatchEvent(new CustomEvent(kind, { detail: { id: cue.id, text: cue.text } }));
   }
 
-  function interrupt() {
+  function cancelActive() {
     const interrupted = active;
     active = undefined;
-    queue.length = 0;
     if (clip) clip.pause();
     clip = undefined;
     if (interrupted) {
@@ -36,6 +35,11 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
     }
   }
 
+  function interrupt() {
+    queue.length = 0;
+    cancelActive();
+  }
+
   function stopVoice() {
     lastCue = undefined;
     interrupt();
@@ -43,9 +47,13 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
 
   function clearResponse(group) {
     const matches = (cue) => cue?.background && (!group || cue.background === group);
-    const pending = queue.findIndex(matches);
-    if (pending !== -1) queue.splice(pending, 1);
-    if (matches(active)) interrupt();
+    for (let i = queue.length - 1; i >= 0; i -= 1) {
+      if (matches(queue[i])) queue.splice(i, 1);
+    }
+    if (matches(active)) {
+      cancelActive();
+      playNext();
+    }
   }
 
   function playNext() {
@@ -122,8 +130,7 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
 
   function say(id, text, { pitch = 1.45, rate = 0.9, enqueue = false, remember = true, automatic = false, background = false, onStart, onEnd } = {}) {
     if (!settings.voice || volume() === 0) return false;
-    if (background && (active?.background || queue.some((cue) => cue.background))) return false;
-    if (!enqueue || (!background && (active?.background || (!automatic && active?.automatic)))) interrupt();
+    if (!enqueue || (!background && !automatic && active?.automatic)) interrupt();
     else if (!background) clearResponse();
     const cue = { id, text, pitch, rate, automatic, background, onStart, onEnd };
     if (remember) lastCue = { id, text, pitch, rate };

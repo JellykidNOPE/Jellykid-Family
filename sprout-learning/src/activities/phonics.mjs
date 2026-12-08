@@ -1,3 +1,5 @@
+import { cue } from '../audio-manifest.mjs';
+
 export const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 const sounds = {
@@ -18,4 +20,24 @@ export function sayPhonics(audio, letter, { element, enqueue = false } = {}) {
     onEnd: () => element?.classList.remove('audio-highlight')
   });
 }
-import { cue } from '../audio-manifest.mjs';
+
+export function addSpeakerIcon(button) {
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.classList.add('phonics-speaker');
+  icon.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', './assets/icons/navigation.svg#speaker');
+  icon.append(use);
+  button.append(icon);
+}
+
+export function addPhonicsControl(element, audio, letter, button = document.createElement('button')) {
+  button.type = 'button';
+  button.classList.add('phonics-control');
+  button.setAttribute('aria-label', `Hear the sound for ${letter}`);
+  if (button !== element) button.append(element);
+  addSpeakerIcon(button);
+  button.onclick = () => sayPhonics(audio, letter, { element: button });
+  button.ondragstart = (event) => event.preventDefault();
+  return button;
+}

@@ -1,5 +1,6 @@
 import { shuffle } from './numbers.mjs';
-import { sayPhonics } from './phonics.mjs';
+import { addPhonicsControl, sayPhonics } from './phonics.mjs';
+import { bindChoices, createAnswerTransition, rejectChoice, restoreRejected } from './answer-feedback.mjs';
 
 const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const shapes = [
@@ -56,17 +57,22 @@ export function mountMatch(id, panel, { audio, feedback, win, loadLesson, saveLe
   const topic = topics[id];
   const question = panel.querySelector('.match-question');
   const choices = panel.querySelector('.match-choices');
+  const transition = createAnswerTransition(panel);
   let target;
+  const playSound = () => sayPhonics(audio, target.id, { element: question });
 
   function render(saved) {
     const options = topic.options;
     const restored = options.find((item) => item.id === saved?.target);
     const candidates = options.filter((item) => item !== target);
-    target = restored ?? shuffle(candidates)[0];
+    target = !saved?.completed && restored ? restored : shuffle(candidates.filter((item) => item !== restored))[0];
     const stored = Array.isArray(saved?.choices) ? saved.choices.map((key) => options.find((item) => item.id === key)) : [];
     const valid = stored.length === 3 && stored.includes(target) && stored.every(Boolean) && new Set(stored).size === 3;
-    const order = valid ? stored : choiceOrder(options, target);
-    saveLesson(id, { target: target.id, choices: order.map((item) => item.id) });
+    const order = valid && !saved?.completed ? stored : choiceOrder(options, target);
+    const keys = order.map((item) => item.id);
+    const rejected = restoreRejected(valid && !saved?.completed && saved.rejected, keys, target.id);
+    const checkpoint = () => saveLesson(id, { target: target.id, choices: keys, rejected: [...rejected], completed: transition.active });
+    checkpoint();
 
     question.replaceChildren();
     question.setAttribute('aria-label', topic.prompt(target));
@@ -79,32 +85,40 @@ export function mountMatch(id, panel, { audio, feedback, win, loadLesson, saveLe
       } else {
         question.textContent = target.label.toLowerCase();
       }
+      addPhonicsControl(question, audio, target.id, question);
     } else {
       question.textContent = topic.prompt(target);
     }
 
-    choices.replaceChildren(...order.map((item) => {
-      const button = makeChoice(item);
-      button.addEventListener('click', () => {
+    bindChoices(choices, order, {
+      makeChoice,
+      rejected: (item) => rejected.has(item.id),
+      select(item, button) {
         if (item !== target) {
+          rejectChoice(button, true);
+          rejected.add(item.id);
+          checkpoint();
           feedback('Almost! Try another one.', 'try-again');
           return;
         }
-        audio.stopVoice();
-        win(id, topic.success);
-        render();
-        question.focus({ preventScroll: true });
-      });
-      return button;
-    }));
+        transition.accept(button, () => {
+          checkpoint();
+          win(id, topic.success);
+        }, (focus) => {
+          render();
+          if (focus) question.focus({ preventScroll: true });
+        });
+      }
+    });
   }
 
   const saved = loadLesson(id);
   render(saved ?? (id === 'letter-match' ? { target: 'B', choices: shuffle(['B', 'M', 'S']) } : undefined));
   return {
+    leave: transition.leave,
     enter: () => feedback(id === 'letter-match' ? topic.prompt(target) : 'Tap your answer.'),
     instruction: () => topic.prompt(target),
     entryQuestion: () => id === 'letter-match' ? undefined : topic.prompt(target),
-    replay: id === 'letter-match' ? () => sayPhonics(audio, target.id, { element: question }) : undefined
+    replay: id === 'letter-match' ? playSound : undefined
   };
 }

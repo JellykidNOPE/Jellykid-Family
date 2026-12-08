@@ -1,3 +1,5 @@
+import { bindChoices } from './answer-feedback.mjs';
+
 export function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -50,13 +52,16 @@ export function markCounted(button) {
   return true;
 }
 
-export function showAnswers(container, options, onAnswer) {
-  container.replaceChildren(...options.map((option) => {
-    const button = document.createElement('button');
-    button.className = 'number-choice';
-    button.type = 'button';
-    button.textContent = option;
-    button.addEventListener('click', () => onAnswer(option));
-    return button;
-  }));
+export function showAnswers(container, options, rejected, select) {
+  bindChoices(container, options, {
+    makeChoice(option) {
+      const button = document.createElement('button');
+      button.className = 'number-choice';
+      button.type = 'button';
+      button.textContent = option;
+      return button;
+    },
+    rejected: (option) => rejected.has(option),
+    select
+  });
 }

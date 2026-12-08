@@ -1,5 +1,5 @@
 const cachePrefix = `sprout-learning:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v9`;
+const cacheName = `${cachePrefix}v10`;
 const stickers = [
   'berry', 'book', 'bug', 'cat', 'circle', 'dog', 'hat', 'home', 'learn', 'letter', 'logo',
   'lowercase-b', 'map', 'minus', 'number', 'plus', 'rainbow', 'seedling', 'settings', 'sprout',
@@ -17,7 +17,7 @@ const assets = [
   './src/mascots.mjs', './src/progress.mjs', './src/audio.mjs', './src/audio-manifest.mjs', './src/garden.mjs',
   './src/activities/math.mjs', './src/activities/counting.mjs', './src/activities/numbers.mjs',
   './src/activities/alphabet.mjs', './src/activities/phonics.mjs', './src/activities/words.mjs',
-  './src/activities/writing.mjs', './src/activities/match.mjs',
+  './src/activities/writing.mjs', './src/activities/match.mjs', './src/activities/answer-feedback.mjs',
   './assets/stickers/app-icon.png', './assets/icons/navigation.svg', './assets/illustrations/learning-meadow.png', './assets/illustrations/portrait-meadow.webp',
   './assets/fonts/Fredoka.ttf', './assets/fonts/OFL.txt',
   ...stickers.map((name) => `./assets/stickers/${name}.webp`), ...voice

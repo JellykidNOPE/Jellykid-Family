@@ -132,7 +132,7 @@
       </aside>
       <div class="game-content" id="gameContent">
         <section class="activity-screen match-activity" data-screen="letter-match" hidden>
-          <div class="match-question" tabindex="-1"></div>
+          <button class="match-question" type="button"></button>
           <div class="match-choices" aria-label="Answer choices"></div>
         </section>
         <section class="activity-screen match-activity" data-screen="shapes" hidden>
@@ -172,7 +172,7 @@
             <div class="mixed-counting" aria-labelledby="mixedCountingQuestion">
               <div class="mixed-counting-head">
                 <h3 id="mixedCountingQuestion" tabindex="-1">How many Sprouts do we see?</h3>
-                <button class="small-action light" type="button" data-new-count-mix>New mix</button>
+                <button class="small-action light" type="button" data-new-count-mix data-question-control>New mix</button>
               </div>
               <div class="mixed-counting-board" id="mixedCountingBoard" aria-label="Mixed Sprout counting game"></div>
               <p id="mixedCountingProgress" class="mixed-counting-progress" aria-live="polite">Tap the matching friends to count them.</p>

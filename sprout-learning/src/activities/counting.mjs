@@ -1,5 +1,6 @@
 import { mascots } from '../mascots.mjs';
 import { randomInt, shuffle, answerOptions, spriteButton, markCounted, showAnswers, restoreOptions, restoreCounted } from './numbers.mjs';
+import { createAnswerTransition, rejectChoice, restoreRejected } from './answer-feedback.mjs';
 
 export function createFriendMix() {
   const target = mascots[randomInt(0, mascots.length - 1)];
@@ -21,8 +22,11 @@ export function mountCounting(id, panel, { audio, feedback, win, loadLesson, sav
   const question = panel.querySelector('#mixedCountingQuestion');
   const heading = panel.querySelector('#counting-practice-title');
   const progress = panel.querySelector('#mixedCountingProgress');
+  const transition = createAnswerTransition(panel);
+  const newMix = panel.querySelector('[data-new-count-mix]');
 
   function next(mode = Math.random() > 0.5 ? 'mixed' : 'simple', saved) {
+    newMix.disabled = false;
     simple.hidden = answers.hidden = mode !== 'simple';
     mix.hidden = mode !== 'mixed';
     heading.closest('.learning-card-head').hidden = mode !== 'simple';
@@ -30,11 +34,14 @@ export function mountCounting(id, panel, { audio, feedback, win, loadLesson, sav
     else showSimple(saved);
   }
 
-  function finish(message, preserveCount = false) {
-    if (!preserveCount) audio.stopVoice();
-    win(id, message);
-    next();
-    (mix.hidden ? heading : question).focus({ preventScroll: true });
+  function finish(button, message, checkpoint) {
+    transition.accept(button, () => {
+      checkpoint();
+      win(id, message);
+    }, (focus) => {
+      next();
+      if (focus) (mix.hidden ? heading : question).focus({ preventScroll: true });
+    });
   }
 
   function showSimple(saved) {
@@ -43,22 +50,30 @@ export function mountCounting(id, panel, { audio, feedback, win, loadLesson, sav
     const answer = restored ? saved.answer : randomInt(1, 10);
     const options = restored ? saved.options : answerOptions(answer, 1, 12);
     const counted = restoreCounted(restored && saved.counted, answer);
-    const checkpoint = () => saveLesson(id, { mode: 'simple', answer, options, counted: [...counted] });
+    const rejected = restoreRejected(restored && saved.rejected, options, answer);
+    const checkpoint = () => saveLesson(id, {
+      mode: 'simple', answer, options, counted: [...counted], rejected: [...rejected], completed: transition.active
+    });
     simple.replaceChildren(...Array.from({ length: answer }, (_, i) => {
       const mascot = mascots[i % mascots.length];
       const button = spriteButton(mascot, 'count-sprout', `Count ${mascot.name} in spot ${i + 1}`);
       if (counted.has(i)) markCounted(button);
       button.addEventListener('click', () => {
-        if (!markCounted(button)) return;
+        if (button.disabled || !markCounted(button)) return;
         counted.add(i);
         audio.count(counted.size, button);
         checkpoint();
       });
       return button;
     }));
-    showAnswers(answers, options, (value) => {
-      if (value === answer) finish('Great counting!');
-      else feedback('Almost. Count the friends and try again.', 'try-again');
+    showAnswers(answers, options, rejected, (value, button) => {
+      if (value === answer) finish(button, 'Great counting!', checkpoint);
+      else {
+        rejectChoice(button, true);
+        rejected.add(value);
+        checkpoint();
+        feedback('Almost. Count the friends and try again.', 'try-again');
+      }
     });
     checkpoint();
   }
@@ -76,21 +91,19 @@ export function mountCounting(id, panel, { audio, feedback, win, loadLesson, sav
     let found = friends.filter((mascot, index) => mascot === target && counted.has(index)).length;
     if (found === count) { counted.clear(); found = 0; }
     const checkpoint = () => saveLesson(id, {
-      mode: 'mixed', target: target.name, friends: friends.map((mascot) => mascot.name), counted: [...counted], removed: [...removed]
+      mode: 'mixed', target: target.name, friends: friends.map((mascot) => mascot.name), counted: [...counted],
+      removed: [...removed], completed: transition.active
     });
     question.innerHTML = `How many ${target.name} <img src="${target.image}" alt=""> friends do we see?`;
     progress.textContent = `${found} of ${count} ${target.name} found`;
     board.replaceChildren(...friends.map((mascot, index) => {
       const button = spriteButton(mascot, 'mix-sprout', `${mascot.name} in spot ${index + 1}`);
-      const hide = () => {
-        button.classList.add('gone');
-        button.disabled = true;
-      };
-      if (mascot !== target && removed.has(index)) hide();
+      if (mascot !== target && removed.has(index)) rejectChoice(button);
       if (mascot === target && counted.has(index)) markCounted(button);
       button.addEventListener('click', () => {
+        if (button.disabled || transition.active) return;
         if (mascot !== target) {
-          hide();
+          rejectChoice(button, true);
           removed.add(index);
           checkpoint();
           question.focus({ preventScroll: true });
@@ -101,7 +114,7 @@ export function mountCounting(id, panel, { audio, feedback, win, loadLesson, sav
         counted.add(index);
         audio.count(++found, button);
         progress.textContent = `${found} of ${count} ${target.name} found`;
-        if (found === count) finish(`You found all the ${target.name} friends!`, true);
+        if (found === count) finish(button, `You found all the ${target.name} friends!`, checkpoint);
         else checkpoint();
       });
       return button;
@@ -109,14 +122,17 @@ export function mountCounting(id, panel, { audio, feedback, win, loadLesson, sav
     checkpoint();
   }
 
-  panel.querySelector('[data-new-count-mix]').addEventListener('click', () => {
+  newMix.addEventListener('click', () => {
+    if (transition.active) return;
     audio.stopVoice();
     next('mixed');
     feedback('Tap only the friend shown in the question.');
   });
-  const saved = loadLesson(id);
+  const previous = loadLesson(id);
+  const saved = previous?.completed ? undefined : previous;
   next(['simple', 'mixed'].includes(saved?.mode) ? saved.mode : undefined, saved);
   return {
+    leave: transition.leave,
     instruction: () => mix.hidden ? heading.textContent : question.textContent,
     entryQuestion: () => mix.hidden ? undefined : question.textContent
   };
