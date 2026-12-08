@@ -104,6 +104,7 @@ export function mountMatch(id, panel, { audio, feedback, win, loadLesson, saveLe
   return {
     enter: () => feedback(id === 'letter-match' ? topic.prompt(target) : 'Tap your answer.'),
     instruction: () => topic.prompt(target),
+    entryQuestion: () => id === 'letter-match' ? undefined : topic.prompt(target),
     replay: id === 'letter-match' ? () => sayPhonics(audio, target.id, { element: question }) : undefined
   };
 }

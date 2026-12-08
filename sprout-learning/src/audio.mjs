@@ -10,6 +10,7 @@ const tones = {
 export function createAudio({ settings, clips = recordings, onUnavailable = () => {} }) {
   let audioContext;
   let clip;
+  let player;
   let effectVolume;
   let active;
   let lastCue;
@@ -22,10 +23,9 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
     events.dispatchEvent(new CustomEvent(kind, { detail: { id: cue.id, text: cue.text } }));
   }
 
-  function stopVoice() {
+  function interrupt() {
     const interrupted = active;
     active = undefined;
-    lastCue = undefined;
     queue.length = 0;
     if (clip) clip.pause();
     clip = undefined;
@@ -34,6 +34,18 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
       interrupted.onEnd?.();
       notify('voicecancel', interrupted);
     }
+  }
+
+  function stopVoice() {
+    lastCue = undefined;
+    interrupt();
+  }
+
+  function clearResponse(group) {
+    const matches = (cue) => cue?.background && (!group || cue.background === group);
+    const pending = queue.findIndex(matches);
+    if (pending !== -1) queue.splice(pending, 1);
+    if (matches(active)) interrupt();
   }
 
   function playNext() {
@@ -58,9 +70,13 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
     function synthesize() {
       if (active !== cue) return;
       clip = undefined;
+      if (!cue.text) {
+        finish('voiceerror');
+        return;
+      }
       const synthesis = globalThis.speechSynthesis;
       if (!synthesis || !globalThis.SpeechSynthesisUtterance) {
-        onUnavailable();
+        if (!cue.automatic) onUnavailable();
         finish('voiceerror');
         return;
       }
@@ -76,7 +92,7 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
       utterance.onend = () => finish();
       utterance.onerror = () => {
         if (active !== cue) return;
-        onUnavailable();
+        if (!cue.automatic) onUnavailable();
         finish('voiceerror');
       };
       synthesis.speak(utterance);
@@ -85,32 +101,41 @@ export function createAudio({ settings, clips = recordings, onUnavailable = () =
       synthesize();
       return;
     }
-    const recording = new Audio(clips[cue.id]);
+    const recording = player ||= new Audio();
+    recording.src = clips[cue.id];
     clip = recording;
     recording.volume = volume();
-    const fallback = () => {
-      if (clip !== recording) return;
+    const fallback = (error) => {
+      if (active !== cue || clip !== recording) return;
       recording.pause();
+      if (error?.name === 'NotAllowedError' && cue.automatic) {
+        finish('voiceblocked');
+        return;
+      }
       synthesize();
     };
     recording.onplaying = start;
-    recording.onended = () => { if (clip === recording) finish(); };
+    recording.onended = () => { if (clip === recording && recording.ended) finish(); };
     recording.onerror = fallback;
     recording.play()?.catch(fallback);
   }
 
-  function say(id, text, { pitch = 1.45, rate = 0.9, enqueue = false, remember = true, onStart, onEnd } = {}) {
-    if (!settings.voice || volume() === 0) return;
-    if (!enqueue && active) stopVoice();
-    const cue = { id, text, pitch, rate, onStart, onEnd };
+  function say(id, text, { pitch = 1.45, rate = 0.9, enqueue = false, remember = true, automatic = false, background = false, onStart, onEnd } = {}) {
+    if (!settings.voice || volume() === 0) return false;
+    if (background && (active?.background || queue.some((cue) => cue.background))) return false;
+    if (!enqueue || (!background && (active?.background || (!automatic && active?.automatic)))) interrupt();
+    else if (!background) clearResponse();
+    const cue = { id, text, pitch, rate, automatic, background, onStart, onEnd };
     if (remember) lastCue = { id, text, pitch, rate };
     queue.push(cue);
     if (!active) playNext();
+    return true;
   }
 
   return {
     events,
     stopVoice,
+    clearResponse,
     say,
     replay() {
       if (!lastCue || !settings.voice || volume() === 0) return false;

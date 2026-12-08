@@ -66,4 +66,5 @@ export function mountMath(kind, panel, { audio, feedback, win, loadLesson, saveL
   }
 
   nextProblem(loadLesson(kind));
+  return { instruction: () => `What is ${problem.left} ${problem.operator === '+' ? 'plus' : 'minus'} ${problem.right}?` };
 }

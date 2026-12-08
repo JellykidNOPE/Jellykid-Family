@@ -116,5 +116,8 @@ export function mountCounting(id, panel, { audio, feedback, win, loadLesson, sav
   });
   const saved = loadLesson(id);
   next(['simple', 'mixed'].includes(saved?.mode) ? saved.mode : undefined, saved);
-  return { instruction: () => mix.hidden ? heading.textContent : question.textContent };
+  return {
+    instruction: () => mix.hidden ? heading.textContent : question.textContent,
+    entryQuestion: () => mix.hidden ? undefined : question.textContent
+  };
 }

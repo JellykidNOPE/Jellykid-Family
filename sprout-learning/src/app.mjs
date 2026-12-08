@@ -1,5 +1,5 @@
 import { createAudio } from './audio.mjs';
-import { cue } from './audio-manifest.mjs';
+import { celebrations, cue } from './audio-manifest.mjs';
 import { createProgress } from './progress.mjs';
 import { routes, categories } from './routes.mjs';
 import { setMascotMood } from './mascots.mjs';
@@ -25,10 +25,59 @@ let current;
 let playEntry;
 let settingsReturn;
 let attempts = 0;
+let reaction = 0;
+let heardWelcome = false;
+let lastCelebration;
+const lastResponse = { celebration: -Infinity, encouragement: -Infinity };
 
 function coachFeedback(text, mood, correct = false) {
+  reaction += 1;
   message.textContent = text;
   setMascotMood(coach, mood, correct);
+}
+
+function coachVoice(id, group, { milestone = false } = {}) {
+  const now = performance.now();
+  const interval = group === 'celebration' ? 5000 : 7000;
+  if (!milestone && now - lastResponse[group] < interval) return false;
+  const revision = reaction;
+  const { mood } = coach.dataset;
+  const correct = coach.hasAttribute('data-correct');
+  if (milestone) audio.clearResponse();
+  const accepted = audio.say(id, '', {
+    enqueue: true,
+    remember: false,
+    background: group,
+    onStart() {
+      if (reaction === revision) setMascotMood(coach, mood, correct);
+    }
+  });
+  if (accepted) lastResponse[group] = now;
+  return accepted;
+}
+
+function celebrateWithVoice(roundComplete) {
+  audio.clearResponse('encouragement');
+  if (roundComplete) {
+    coachVoice('celebration.round_complete', 'celebration', { milestone: true });
+    return;
+  }
+  const choices = celebrations.filter((id) => id !== lastCelebration);
+  const selected = choices[Math.floor(Math.random() * choices.length)];
+  if (coachVoice(selected, 'celebration')) lastCelebration = selected;
+}
+
+function speakIntroduction(route) {
+  const activity = activities.get(route);
+  if (!activity) {
+    if (!heardWelcome && ['home', 'play', 'learn'].includes(route)) {
+      audio.say('navigation.welcome', '', { automatic: true, remember: false, onStart: () => { heardWelcome = true; } });
+    }
+    return;
+  }
+  audio.say(cue.instruction(route), routes[route].prompt || '', { automatic: true, remember: false });
+  const question = activity.entryQuestion?.();
+  if (question) audio.say(cue.question(route), question, { automatic: true, enqueue: true, remember: false });
 }
 
 function celebrate() {
@@ -56,6 +105,7 @@ const activityContext = {
       attempts += 1;
       coachFeedback(text, attempts > 1 ? 'curious' : 'encouraging');
       audio.effect('encourage');
+      coachVoice(attempts > 1 ? 'encouragement.take_time' : 'encouragement.try_again', 'encouragement');
     } else {
       coachFeedback(text, mood === 'hype' ? 'happy' : 'thinking');
     }
@@ -67,6 +117,7 @@ const activityContext = {
     coachFeedback(roundComplete ? `${text} You finished a round!` : text,
       roundComplete ? 'celebrating' : 'excited', true);
     audio.effect('complete');
+    celebrateWithVoice(roundComplete);
     if (roundComplete) celebrate();
   }
 };
@@ -135,6 +186,7 @@ function showRoute({ focus = true } = {}) {
   renderGarden(progress);
   if (next === 'grown-ups') renderGrownUpProgress();
   activities.get(next)?.enter?.();
+  speakIntroduction(next);
   if (focus) {
     (next === 'home' ? panels.get('home').querySelector('h1') : screenTitle).focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -160,15 +212,16 @@ function replayPrompt() {
     location.hash = 'settings';
     return;
   }
-  const route = routes[current];
   const activity = activities.get(current);
-  const prompt = activity?.instruction?.() || route.prompt;
   notice.textContent = '';
   if (activity?.replay) {
     activity.replay();
     return;
   }
-  if (current !== 'alphabet' || !audio.replay()) audio.say(cue.instruction(current), prompt, { remember: false });
+  if (current === 'alphabet' && audio.replay()) return;
+  const question = activity?.instruction?.();
+  audio.say(question ? cue.question(current) : cue.instruction(current), question || routes[current].prompt,
+    { remember: false });
 }
 hearAgain.addEventListener('click', replayPrompt);
 replayBottom.addEventListener('click', replayPrompt);
@@ -190,6 +243,17 @@ document.addEventListener('click', (event) => {
     audio.effect(control.matches('a') ? 'switch' : 'tap');
   }
 }, true);
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (Object.hasOwn(routes, link.hash.slice(1)) && location.hash !== link.hash) {
+    event.preventDefault();
+    // Keep narration in the click gesture for browsers that restrict autoplay.
+    history.pushState(null, '', link.hash);
+    showRoute();
+  }
+});
 
 window.addEventListener('hashchange', () => showRoute());
 syncAudioSettings();
