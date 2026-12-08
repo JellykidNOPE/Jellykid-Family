@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b5e8fa">
+  <title>Sprout Learning</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/stickers/app-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/stickers/app-icon.png">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script>
+    if ('serviceWorker' in navigator) {
+      const worker = navigator.serviceWorker;
+      if (worker.controller) worker.addEventListener('controllerchange', () => location.reload(), { once: true });
+      worker.register('./service-worker.js').catch(() => {});
+    }
+  </script>
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <nav class="navigation" aria-label="Main navigation">
+    <a class="rail-logo" href="#home" aria-label="Sprout Learning home"><img src="./assets/stickers/logo.webp" alt="" aria-hidden="true"></a>
+    <div class="nav-links">
+      <a data-nav="home" href="#home"><img src="./assets/stickers/home.webp" alt="" aria-hidden="true"><span>Home</span></a>
+      <a data-nav="learn" href="#learn"><img src="./assets/stickers/learn.webp" alt="" aria-hidden="true"><span>Learn</span></a>
+      <a data-nav="rewards" href="#rewards"><img src="./assets/stickers/trophy.webp" alt="" aria-hidden="true"><span>Rewards</span></a>
+      <a data-nav="settings" href="#settings"><img src="./assets/stickers/settings.webp" alt="" aria-hidden="true"><span>Settings</span></a>
+    </div>
+  </nav>
+  <main class="world">
+    <section class="home-screen" data-screen="home" aria-label="Sprout Learning">
+      <div class="home-scene">
+        <h1 class="wordmark hero-logo" tabindex="-1" aria-label="Sprout Learning"><img src="./assets/stickers/logo.webp" alt="" aria-hidden="true"></h1>
+        <div class="friends" aria-hidden="true">
+          <img class="friend sunny" src="./assets/stickers/sunny.webp" alt="" aria-hidden="true">
+          <img class="friend book-friend" src="./assets/stickers/book.webp" alt="" aria-hidden="true">
+          <img class="sprout-hero" src="./assets/stickers/sprout.webp" alt="" aria-hidden="true">
+          <img class="friend alphabet-friend" src="./assets/stickers/letter.webp" alt="" aria-hidden="true">
+          <img class="friend number-friend" src="./assets/stickers/number.webp" alt="" aria-hidden="true">
+        </div>
+      </div>
+      <div class="home-actions" aria-label="Start learning">
+        <a href="#play" class="big-action theme-phonics"><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#play"></use></svg><span>Play</span></a>
+        <a href="#learn" class="big-action theme-reading"><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#learn"></use></svg><span>Learn</span></a>
+        <a href="#grown-ups" class="big-action theme-math"><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#people"></use></svg><span>Grown-Ups</span></a>
+      </div>
+    </section>
+
+    <section class="menu-screen" data-screen="play" hidden>
+      <div class="lesson-grid">
+        <a class="lesson-tile theme-phonics" href="#letter-match"><img src="./assets/stickers/lowercase-b.webp" alt="" aria-hidden="true"><span>Match the Letter</span></a>
+        <a class="lesson-tile theme-counting" href="#counting"><img src="./assets/stickers/number.webp" alt="" aria-hidden="true"><span>Counting</span></a>
+        <a class="lesson-tile theme-reading" href="#words"><img src="./assets/stickers/book.webp" alt="" aria-hidden="true"><span>Word Builder</span></a>
+        <a class="lesson-tile theme-math" href="#addition"><img src="./assets/stickers/plus.webp" alt="" aria-hidden="true"><span>Addition</span></a>
+        <a class="lesson-tile theme-math" href="#subtraction"><img src="./assets/stickers/minus.webp" alt="" aria-hidden="true"><span>Subtraction</span></a>
+        <a class="lesson-tile theme-shapes" href="#shapes"><span class="shape-sticker" aria-hidden="true"><img src="./assets/stickers/circle.webp" alt="" aria-hidden="true"><img src="./assets/stickers/triangle.webp" alt="" aria-hidden="true"><img src="./assets/stickers/square.webp" alt="" aria-hidden="true"></span><span>Shapes</span></a>
+        <a class="lesson-tile theme-colors" href="#colors"><img src="./assets/stickers/rainbow.webp" alt="" aria-hidden="true"><span>Colors</span></a>
+        <a class="lesson-tile theme-phonics" href="#alphabet"><img src="./assets/stickers/letter.webp" alt="" aria-hidden="true"><span>Alphabet & Writing</span></a>
+      </div>
+    </section>
+    <section class="menu-screen" data-screen="learn" hidden>
+      <div class="lesson-grid">
+        <a class="lesson-tile theme-phonics" href="#letters-menu"><img src="./assets/stickers/letter.webp" alt="" aria-hidden="true"><span>Phonics</span></a>
+        <a class="lesson-tile theme-counting" href="#counting"><img src="./assets/stickers/number.webp" alt="" aria-hidden="true"><span>Counting</span></a>
+        <a class="lesson-tile theme-reading" href="#reading-menu"><img src="./assets/stickers/book.webp" alt="" aria-hidden="true"><span>Reading</span></a>
+        <a class="lesson-tile theme-math" href="#math-menu"><img src="./assets/stickers/plus.webp" alt="" aria-hidden="true"><span>Math</span></a>
+        <a class="lesson-tile theme-shapes" href="#shapes"><span class="shape-sticker" aria-hidden="true"><img src="./assets/stickers/circle.webp" alt="" aria-hidden="true"><img src="./assets/stickers/triangle.webp" alt="" aria-hidden="true"><img src="./assets/stickers/square.webp" alt="" aria-hidden="true"></span><span>Shapes</span></a>
+        <a class="lesson-tile theme-colors" href="#colors"><img src="./assets/stickers/rainbow.webp" alt="" aria-hidden="true"><span>Colors</span></a>
+      </div>
+      <div class="rewards-strip">
+        <div class="reward-meter"><span class="round-stars" data-stars aria-hidden="true"></span><progress id="menuProgress" max="10" value="0" aria-label="Progress through this practice round"></progress></div>
+        <a class="small-action theme-math" href="#rewards"><img src="./assets/stickers/trophy.webp" alt="" aria-hidden="true"><span>My Rewards</span></a>
+      </div>
+    </section>
+    <section class="menu-screen" data-screen="letters-menu" hidden>
+      <div class="lesson-grid">
+        <a class="lesson-tile theme-phonics" href="#letter-match"><img src="./assets/stickers/lowercase-b.webp" alt="" aria-hidden="true"><span>Match the Letter</span></a>
+        <a class="lesson-tile theme-phonics" href="#alphabet"><img src="./assets/stickers/letter.webp" alt="" aria-hidden="true"><span>Alphabet & Writing</span></a>
+      </div>
+    </section>
+    <section class="menu-screen" data-screen="reading-menu" hidden>
+      <div class="lesson-grid">
+        <a class="lesson-tile theme-reading" href="#words"><img src="./assets/stickers/book.webp" alt="" aria-hidden="true"><span>Word Builder</span></a>
+      </div>
+    </section>
+    <section class="menu-screen" data-screen="math-menu" hidden>
+      <div class="lesson-grid">
+        <a class="lesson-tile theme-math" href="#addition"><img src="./assets/stickers/plus.webp" alt="" aria-hidden="true"><span>Addition</span></a>
+        <a class="lesson-tile theme-math" href="#subtraction"><img src="./assets/stickers/minus.webp" alt="" aria-hidden="true"><span>Subtraction</span></a>
+      </div>
+    </section>
+
+    <section class="utility-screen" data-screen="rewards" hidden>
+      <div class="garden-plot" aria-hidden="true"><img src="./assets/stickers/seedling.webp" alt="" aria-hidden="true"><span class="round-stars" data-stars></span></div>
+      <div class="info-panel"><h2>Practice rounds</h2><p id="rewardSummary"></p><progress id="rewardProgress" max="10" value="0" aria-label="Progress through this practice round"></progress><p id="rewardRound"></p></div>
+    </section>
+    <section class="utility-screen" data-screen="grown-ups" hidden>
+      <div class="info-panel"><h2>Learning progress</h2><p id="grownSummary"></p><dl id="activityProgress" class="progress-list"></dl></div>
+      <a class="small-action theme-math" href="#settings"><img src="./assets/stickers/settings.webp" alt="" aria-hidden="true"> Sound settings</a>
+    </section>
+    <section class="utility-screen" data-screen="settings" hidden>
+      <form class="info-panel audio-settings" aria-label="Sound settings">
+        <label><span>Voice</span><input type="checkbox" data-setting="voice"></label>
+        <label><span>Sound effects</span><input type="checkbox" data-setting="effects"></label>
+        <div class="volume-setting"><label for="volume">Volume</label><output for="volume" id="volumeValue"></output><input type="range" min="0" max="100" id="volume" data-setting="volume"></div>
+      </form>
+    </section>
+
+    <div class="screen-bar" id="screenBar" hidden>
+      <a class="icon-control" id="back" href="#home" aria-label="Back"><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#back"></use></svg></a>
+      <h1 id="screenTitle" tabindex="-1"></h1>
+      <img class="lesson-greeter" src="./assets/stickers/sprout.webp" alt="" aria-hidden="true">
+      <button class="icon-control" id="hearAgain" type="button" aria-label="Hear again" hidden><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#speaker"></use></svg></button>
+    </div>
+    <div class="game-progress" id="gameProgress" hidden>
+      <span class="round-stars" data-stars aria-hidden="true"></span>
+      <progress id="practiceProgress" max="10" value="0" aria-labelledby="progressText"></progress>
+      <span id="progressText">0 of 10 this round</span>
+    </div>
+    <section class="game-stage" id="gameStage" aria-label="Practice" hidden>
+      <div class="phonics-friends" aria-hidden="true">
+        <img src="./assets/stickers/sunny.webp" alt="">
+        <img src="./assets/stickers/letter.webp" alt="">
+        <img src="./assets/stickers/book.webp" alt="">
+      </div>
+      <p class="prompt" id="coachMessage" role="status"></p>
+      <p class="audio-notice" id="audioNotice" role="status"></p>
+      <aside class="coach" aria-label="Sprout">
+        <img id="coach" src="./assets/stickers/sprout.webp" alt="" width="340" height="410">
+        <span id="feedbackMark" aria-hidden="true"><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#check"></use></svg></span>
+      </aside>
+      <div class="game-content" id="gameContent">
+        <section class="activity-screen match-activity" data-screen="letter-match" hidden>
+          <div class="match-question" tabindex="-1"></div>
+          <div class="match-choices" aria-label="Answer choices"></div>
+        </section>
+        <section class="activity-screen match-activity" data-screen="shapes" hidden>
+          <div class="match-question" tabindex="-1"></div>
+          <div class="match-choices" aria-label="Answer choices"></div>
+        </section>
+        <section class="activity-screen match-activity" data-screen="colors" hidden>
+          <div class="match-question" tabindex="-1"></div>
+          <div class="match-choices" aria-label="Answer choices"></div>
+        </section>
+        <div class="activity-screen" data-screen="addition" hidden>
+          <section class="learning-card" aria-label="Question">
+            <div class="problem-display" id="additionProblem" tabindex="-1" aria-live="polite">1 + 1 = ?</div>
+            <div class="math-visuals" id="additionVisuals" aria-label="Sprout counting helpers"></div>
+            <div class="answer-grid" id="additionAnswers" aria-label="Addition answer choices"></div>
+          </section>
+        </div>
+
+        <div class="activity-screen" data-screen="subtraction" hidden>
+          <section class="learning-card" aria-label="Question">
+            <div class="problem-display" id="subtractionProblem" tabindex="-1" aria-live="polite">5 - 2 = ?</div>
+            <div class="math-visuals" id="subtractionVisuals" aria-label="Sprout take-away helpers"></div>
+            <div class="answer-grid" id="subtractionAnswers" aria-label="Subtraction answer choices"></div>
+          </section>
+        </div>
+
+        <div class="activity-screen" data-screen="counting" hidden>
+          <section class="learning-card" aria-label="Counting practice">
+            <div class="learning-card-head">
+              <div>
+                <h2 id="counting-practice-title" tabindex="-1">How many friends do you see?</h2>
+              </div>
+            </div>
+            <div class="counting-dots" id="countingDots" aria-label="Items to count"></div>
+            <div class="answer-grid" id="countingAnswers" aria-label="Counting answer choices"></div>
+
+            <div class="mixed-counting" aria-labelledby="mixedCountingQuestion">
+              <div class="mixed-counting-head">
+                <h3 id="mixedCountingQuestion" tabindex="-1">How many Sprouts do we see?</h3>
+                <button class="small-action light" type="button" data-new-count-mix>New mix</button>
+              </div>
+              <div class="mixed-counting-board" id="mixedCountingBoard" aria-label="Mixed Sprout counting game"></div>
+              <p id="mixedCountingProgress" class="mixed-counting-progress" aria-live="polite">Tap the matching friends to count them.</p>
+            </div>
+          </section>
+        </div>
+
+        <div class="activity-screen" data-screen="alphabet" hidden>
+          <div class="learning-grid letters-layout">
+            <section class="learning-card letter-card" aria-labelledby="letter-practice-title">
+              <div class="learning-card-head">
+                <div>
+                  <h2 id="letter-practice-title">Say it, trace it, write it</h2>
+                </div>
+              </div>
+              <div class="letter-hero" id="letterDisplay" aria-live="polite"><span class="letter-upper">A</span><span class="letter-lower">a</span></div>
+              <div class="letter-sound-actions">
+                <button class="small-action" type="button" data-say-letter><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#speaker"></use></svg> Say letter</button>
+                <button class="small-action light" type="button" data-say-phonics><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#speaker"></use></svg> Phonic sound</button>
+                <button class="small-action" type="button" data-new-letter>New letter</button>
+              </div>
+            </section>
+
+            <section class="learning-card writing-card" aria-labelledby="writing-practice-title">
+              <div class="learning-card-head">
+                <div>
+                  <h2 id="writing-practice-title">Practice writing</h2>
+                </div>
+              </div>
+              <canvas id="writingPad" class="writing-pad" width="680" height="360" tabindex="0" aria-label="Practice writing pad"></canvas>
+              <div class="writing-actions">
+                <button class="small-action light" type="button" data-clear-writing>Clear</button>
+                <button class="primary-action" type="button" data-check-writing aria-controls="writingCheck" aria-expanded="false">Check writing</button>
+              </div>
+              <div class="writing-check" id="writingCheck" hidden>
+                <button class="small-action" type="button" data-writing-correct>Correct</button>
+                <button class="small-action light" type="button" data-writing-incorrect>Try again</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="activity-screen" data-screen="words" hidden>
+          <div class="learning-grid words-layout">
+            <section class="learning-card" aria-labelledby="word-practice-title">
+              <div class="learning-card-head">
+                <div>
+                  <h2 id="word-practice-title">Put the letters in order</h2>
+                </div>
+              </div>
+              <div class="word-picture" id="wordPicture" aria-label="Word to build"></div>
+              <div class="word-slots" id="wordSlots" aria-label="Word slots"></div>
+              <div class="word-letter-bank" id="wordLetterBank" aria-label="Letters to place"></div>
+              <div class="writing-actions">
+                <button class="small-action light" type="button" data-new-word>New word</button>
+              </div>
+            </section>
+
+            <section class="learning-card writing-card" aria-labelledby="word-writing-title">
+              <div class="learning-card-head">
+                <div>
+                  <h2 id="word-writing-title">Practice the word</h2>
+                </div>
+              </div>
+              <div class="word-writing-letter" id="wordWritingPrompt">CAT</div>
+              <canvas id="wordWritingPad" class="writing-pad" width="680" height="360" tabindex="0" aria-label="Practice word writing pad"></canvas>
+              <div class="writing-actions">
+                <button class="small-action light" type="button" data-clear-writing>Clear</button>
+                <button class="primary-action" type="button" data-check-word-writing aria-controls="wordWritingCheck" aria-expanded="false">Check writing</button>
+              </div>
+              <div class="writing-check" id="wordWritingCheck" hidden>
+                <button class="small-action" type="button" data-word-writing-correct>Correct</button>
+                <button class="small-action light" type="button" data-word-writing-incorrect>Try again</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <button class="replay-action" id="replayBottom" type="button"><svg aria-hidden="true" focusable="false"><use href="./assets/icons/navigation.svg#speaker"></use></svg><span>Hear Again</span></button>
+    </section>
+  </main>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</body>
+</html>

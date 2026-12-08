@@ -1,0 +1,11 @@
+{
+  "id": "./",
+  "name": "Sprout Learning",
+  "short_name": "Sprout Learning",
+  "start_url": "./#home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#b5e8fa",
+  "theme_color": "#b5e8fa",
+  "icons": [{"src": "./assets/stickers/app-icon.png", "sizes": "512x512", "type": "image/png"}]
+}
