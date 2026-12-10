@@ -1,5 +1,5 @@
 1:"$Sreact.fragment"
-2:I[7121,[],""]
-3:I[4581,[],""]
-:HL["/Jellykid-Family/picture-books/_next/static/css/ca1bb4bdd8928fbb.css","style"]
-0:{"rsc":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Jellykid-Family/picture-books/_next/static/css/ca1bb4bdd8928fbb.css","precedence":"next"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"-QygnmEJOwVH1am3FG-gW"}
+2:I[9630,[],""]
+3:I[1380,[],""]
+:HL["/Jellykid-Family/picture-books/_next/static/css/2c8684bdc2ff58fd.css","style"]
+0:{"rsc":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Jellykid-Family/picture-books/_next/static/css/2c8684bdc2ff58fd.css","precedence":"next"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"loKhEPzAV_iTef4DsYxLO"}
